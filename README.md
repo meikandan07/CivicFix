@@ -141,3 +141,19 @@ Meikandan
 ## GitHub Repository
 
 https://github.com/meikandan07/CivicFix
+
+
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Citizen] --> B[HTML and CSS Interface]
+    B --> C[Flask Application]
+    C --> D[MySQL Database]
+    D --> C
+    C --> E[Admin Dashboard]
+    E --> C
+    C --> F[Complaint Tracking]
+    F --> A
+```
