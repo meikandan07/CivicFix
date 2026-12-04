@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CivicFix</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>CivicFix Admin Dashboard</h1>
+
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <form method="POST" action="{{ url_for('admin_logout') }}"
+                  style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Dashboard Overview</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Complaints</h3>
+                <p>{{ stats.total }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending</h3>
+                <p>{{ stats.pending }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <p>{{ stats.in_progress }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Resolved</h3>
+                <p>{{ stats.resolved }}</p>
+            </div>
+        </section>
+
+        <h2>Search and Filter Complaints</h2>
+
+        <form method="GET" action="{{ url_for('admin') }}">
+            <input type="text" name="search"
+                   value="{{ search or '' }}"
+                   placeholder="Search ID, name or email">
+
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="Pending"
+                    {% if selected_status == 'Pending' %}selected{% endif %}>
+                    Pending
+                </option>
+                <option value="In Progress"
+                    {% if selected_status == 'In Progress' %}selected{% endif %}>
+                    In Progress
+                </option>
+                <option value="Resolved"
+                    {% if selected_status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+            </select>
+
+            <button type="submit">Apply Filters</button>
+            <a href="{{ url_for('admin') }}">Clear</a>
+        </form>
+
+        <h2>All Complaints</h2>
+
+        <div style="overflow-x:auto;">
+            <table border="1" cellpadding="10" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                        <th>History</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for complaint in complaints %}
+                    <tr>
+                        <td>{{ complaint.id }}</td>
+                        <td>{{ complaint.name }}</td>
+                        <td>{{ complaint.email }}</td>
+                        <td>{{ complaint.category }}</td>
+                        <td>{{ complaint.location }}</td>
+                        <td>{{ complaint.description }}</td>
+                        <td>{{ complaint.status }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('update_status') }}">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <input type="hidden" name="complaint_id"
+                                       value="{{ complaint.id }}">
+
+                                <select name="status" required>
+                                    <option value="Pending"
+                                        {% if complaint.status == 'Pending' %}selected{% endif %}>
+                                        Pending
+                                    </option>
+
+                                    <option value="In Progress"
+                                        {% if complaint.status == 'In Progress' %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="Resolved"
+                                        {% if complaint.status == 'Resolved' %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+                                </select>
+
+                                <button type="submit">Update</button>
+                            </form>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('complaint_history', complaint_id=complaint.id) }}">
+                                View History
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">No complaints found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

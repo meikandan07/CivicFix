@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint History - CivicFix</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>CivicFix</h1>
+        <nav>
+            <a href="{{ url_for('admin') }}">Admin Dashboard</a>
+            <a href="{{ url_for('home') }}">Home</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Complaint Status History</h2>
+
+        <p><strong>Complaint ID:</strong> {{ complaint_id }}</p>
+
+        {% if history %}
+            <table border="1" cellpadding="10" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Old Status</th>
+                        <th>New Status</th>
+                        <th>Changed At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.old_status or 'Initial' }}</td>
+                        <td>{{ item.new_status }}</td>
+                        <td>{{ item.changed_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No status changes have been recorded yet.</p>
+        {% endif %}
+
+        <p>
+            <a href="{{ url_for('admin') }}">Back to Dashboard</a>
+        </p>
+    </main>
+</body>
+</html>

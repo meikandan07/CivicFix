@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Complaint - CivicFix</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>CivicFix</h1>
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('track') }}">Track Complaint</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Track Your Complaint</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('track') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Complaint ID</label>
+            <input type="number" name="complaint_id"
+                   value="{{ request.form.get('complaint_id', '') }}"
+                   required>
+
+            <button type="submit">Track Complaint</button>
+        </form>
+
+        {% if complaint %}
+        <section class="complaint-details">
+            <h3>Complaint Details</h3>
+            <p><strong>ID:</strong> {{ complaint.id }}</p>
+            <p><strong>Name:</strong> {{ complaint.name }}</p>
+            <p><strong>Category:</strong> {{ complaint.category }}</p>
+            <p><strong>Location:</strong> {{ complaint.location }}</p>
+            <p><strong>Description:</strong> {{ complaint.description }}</p>
+            <p><strong>Status:</strong> {{ complaint.status }}</p>
+            <p><strong>Submitted:</strong> {{ complaint.created_at }}</p>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>
